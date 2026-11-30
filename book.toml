@@ -1,0 +1,9 @@
+[book]
+authors = ["Rafal Manka"]
+language = "en"
+src = "src"
+title = "Featherboard Documentation"
+
+[output.html]
+git-repository-url = "https://github.com/RafalManka/featherboard-documentation"
+edit-url-template = "https://github.com/RafalManka/featherboard-documentation/edit/master/{path}"
