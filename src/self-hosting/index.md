@@ -4,6 +4,7 @@ Featherboard is designed to run as a small self-hosted service with SQLite persi
 
 - [Docker Compose](docker.md)
 - [Configuration](configuration.md)
+- [Reverse proxy and TLS](reverse-proxy.md)
 - [SMTP email](smtp.md)
 - [Backups and restores](backups.md)
 - [Upgrades](upgrades.md)

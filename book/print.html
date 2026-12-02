@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-5cb32ce1.js";
+            window.path_to_searchindex_js = "searchindex-6bc98ffb.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-58cd25e4.js"></script>
+        <script src="toc-22d2c000.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -188,11 +188,81 @@
 <p>The application stores its SQLite database under <code>/data</code>, so persistent storage must be mounted there.</p>
 <p>See <a href="#docker-compose">Docker Compose</a> for the initial deployment and <a href="#configuration">Configuration</a> for environment variables.</p>
 <div style="break-before: page; page-break-before: always;"></div>
+<h1 id="first-run-administration"><a class="header" href="#first-run-administration">First-run administration</a></h1>
+<p>After the container is running and email is configured, complete the initial setup from the public Featherboard URL.</p>
+<h2 id="create-the-first-organization"><a class="header" href="#create-the-first-organization">Create the first organization</a></h2>
+<p>Open:</p>
+<pre><code class="language-text">https://feedback.example.com/setup
+</code></pre>
+<p>The setup flow has two steps:</p>
+<ol>
+<li>Enter the organization name. This is shown on the feedback board and in the application layout.</li>
+<li>Choose the organization URL slug. Use 3–63 lowercase letters, numbers, and single hyphens, for example <code>acme</code>.</li>
+<li>Enter the first administrator’s email address.</li>
+<li>Select <strong>Send sign-in link</strong>.</li>
+</ol>
+<p>Featherboard sends a setup confirmation email to that address. On a fresh database, the link renames the seeded <code>default</code> organization, creates the first user as an administrator, signs the user in, and redirects to the organization board:</p>
+<pre><code class="language-text">https://feedback.example.com/acme
+</code></pre>
+<p>The setup email requires both a working SMTP configuration and <code>PUBLIC_URL</code>. If <code>/setup</code> is unavailable or the email is not delivered, check the <a href="#smtp-email">SMTP configuration</a>, container logs, and the public URL.</p>
+<p>After the first administrator has been created, <code>/setup</code> is disabled by default. To allow the setup flow to create additional organizations, set <code>ALLOW_ORG_CREATION=true</code> in the server environment. Keep this disabled for a typical single-organization self-hosted instance.</p>
+<h2 id="sign-in"><a class="header" href="#sign-in">Sign in</a></h2>
+<p>Administrators and users sign in from the organization URL:</p>
+<pre><code class="language-text">https://feedback.example.com/acme/login
+</code></pre>
+<p>Email login sends a one-time confirmation code and link. The code can be pasted into the confirmation page, or the link can be opened directly. Codes expire after five minutes and can only be used once.</p>
+<p>GitHub login is available only after GitHub OAuth has been configured for the organization.</p>
+<h2 id="configure-site-settings"><a class="header" href="#configure-site-settings">Configure site settings</a></h2>
+<p>After signing in as an administrator, open:</p>
+<pre><code class="language-text">https://feedback.example.com/acme/settings/site
+</code></pre>
+<p>The site settings page contains:</p>
+<ul>
+<li><strong>Billing</strong> — view the current plan, start checkout when Stripe is configured, or open the Stripe customer portal.</li>
+<li><strong>Branding</strong> — set an accent color and an optional logo URL.</li>
+<li><strong>GitHub</strong> — configure the organization’s GitHub OAuth application.</li>
+</ul>
+<p>Only administrators belonging to that organization can access site settings.</p>
+<h2 id="configure-github-oauth"><a class="header" href="#configure-github-oauth">Configure GitHub OAuth</a></h2>
+<p>GitHub OAuth is configured per organization. Create or use a GitHub OAuth App, then set its authorization callback URL to:</p>
+<pre><code class="language-text">https://feedback.example.com/acme/auth/github/callback
+</code></pre>
+<p>Replace <code>acme</code> with the organization’s slug. In Featherboard’s <strong>Settings → GitHub</strong> section:</p>
+<ol>
+<li>Enter the GitHub OAuth App’s client ID.</li>
+<li>Enter the client secret.</li>
+<li>Select <strong>Save</strong>.</li>
+<li>Sign out and verify that <strong>Continue with GitHub</strong> appears on the organization login page.</li>
+<li>Complete a real login and confirm that the user returns to the correct organization.</li>
+</ol>
+<p>The client secret is masked when the settings page is loaded. Leaving the masked value unchanged preserves the stored secret; enter a new value only when rotating or replacing it.</p>
+<h2 id="configure-branding"><a class="header" href="#configure-branding">Configure branding</a></h2>
+<p>In <strong>Settings → Branding</strong>:</p>
+<ol>
+<li>Enter an accent color accepted by the browser, such as <code>#6c63ff</code>.</li>
+<li>Enter an HTTPS URL for an optional logo.</li>
+<li>Select <strong>Save</strong>.</li>
+<li>Refresh the public board and confirm the accent color and logo are displayed.</li>
+</ol>
+<p>Leave a field empty and save to remove that branding value and return to the default appearance.</p>
+<h2 id="first-administrator-checklist"><a class="header" href="#first-administrator-checklist">First administrator checklist</a></h2>
+<p>Before sharing the board, verify:</p>
+<ul>
+<li>The public URL uses HTTPS and matches <code>PUBLIC_URL</code>.</li>
+<li>The first administrator can sign in using both the email link and pasted code.</li>
+<li>Expired or reused codes are rejected.</li>
+<li>GitHub OAuth is either configured and tested or intentionally left disabled.</li>
+<li>Branding appears correctly on the public board and login page.</li>
+<li>The SQLite data directory is persistent and included in the backup plan.</li>
+<li>SMTP credentials and Stripe secrets are stored outside source control.</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
 <h1 id="self-hosting"><a class="header" href="#self-hosting">Self-hosting</a></h1>
 <p>Featherboard is designed to run as a small self-hosted service with SQLite persistence.</p>
 <ul>
 <li><a href="#docker-compose">Docker Compose</a></li>
 <li><a href="#configuration">Configuration</a></li>
+<li><a href="#reverse-proxy-and-tls">Reverse proxy and TLS</a></li>
 <li><a href="#smtp-email">SMTP email</a></li>
 <li><a href="#backups-and-restores">Backups and restores</a></li>
 <li><a href="#upgrades">Upgrades</a></li>
@@ -232,11 +302,12 @@ docker compose logs -f featherboard
 <tbody>
 <tr><td><code>DATABASE_URL</code></td><td>Never</td><td>SQLite connection string. Defaults to <code>sqlite:featherboard.db?mode=rwc</code>.</td></tr>
 <tr><td><code>PORT</code></td><td>Never</td><td>Listening port. Defaults to <code>3000</code>.</td></tr>
-<tr><td><code>PUBLIC_URL</code></td><td>Email or Stripe is enabled</td><td>Public base URL used for links and Stripe return URLs.</td></tr>
+<tr><td><code>PUBLIC_URL</code></td><td>Email or Stripe is enabled</td><td>Public HTTPS URL used for links and Stripe return URLs, for example <code>https://feedback.example.com</code>.</td></tr>
 <tr><td><code>SMTP_ADDRESS</code></td><td>Email is enabled</td><td>SMTP server hostname.</td></tr>
 <tr><td><code>SMTP_PORT</code></td><td>Email is enabled</td><td>SMTP server port.</td></tr>
 <tr><td><code>SMTP_USER</code></td><td>Email is enabled</td><td>SMTP username.</td></tr>
 <tr><td><code>SMTP_PASSWORD</code></td><td>Email is enabled</td><td>SMTP password.</td></tr>
+<tr><td><code>ALLOW_ORG_CREATION</code></td><td>Never</td><td>Defaults to <code>false</code>. Set to <code>true</code> to allow the setup flow to create additional organizations after the first administrator exists.</td></tr>
 <tr><td><code>STRIPE_SECRET_KEY</code></td><td>Stripe is enabled</td><td>Stripe secret API key.</td></tr>
 <tr><td><code>STRIPE_PRICE_ID</code></td><td>Stripe is enabled</td><td>Recurring Stripe Price ID.</td></tr>
 <tr><td><code>STRIPE_WEBHOOK_SECRET</code></td><td>Stripe is enabled</td><td>Stripe webhook signing secret.</td></tr>
@@ -244,7 +315,81 @@ docker compose logs -f featherboard
 </table>
 </div>
 <p>SMTP is enabled only when all four SMTP variables are configured. Stripe billing is enabled only when all three Stripe variables are configured.</p>
+<p>On a fresh database, the setup flow uses the seeded <code>default</code> organization for the first organization and administrator. Once an administrator exists, the setup flow is disabled by default. Leave <code>ALLOW_ORG_CREATION</code> unset or set it to <code>false</code> for a single-organization self-hosted instance. Set <code>ALLOW_ORG_CREATION=true</code> only when the instance should allow additional organizations to be created through <code>/setup</code>.</p>
 <p>GitHub OAuth credentials are configured per organization in the Featherboard settings rather than through global environment variables.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="reverse-proxy-and-tls"><a class="header" href="#reverse-proxy-and-tls">Reverse proxy and TLS</a></h1>
+<p>For production, keep Featherboard’s application port private and put it behind a reverse proxy. The reverse proxy owns the public HTTPS endpoint, obtains and renews the TLS certificate, and forwards requests to Featherboard over the local network.</p>
+<p>The public hostname must resolve to the reverse proxy, not directly to the application container.</p>
+<h2 id="configure-the-public-url"><a class="header" href="#configure-the-public-url">Configure the public URL</a></h2>
+<p>Set <code>PUBLIC_URL</code> to the exact HTTPS address users will visit:</p>
+<pre><code class="language-yaml">environment:
+  PUBLIC_URL: https://feedback.example.com
+</code></pre>
+<p>This value is used to generate login links, notification links, and Stripe Checkout return URLs. Do not set it to the internal container address or to an HTTP URL in production.</p>
+<h2 id="proxy-mapping"><a class="header" href="#proxy-mapping">Proxy mapping</a></h2>
+<p>The proxy should forward the public hostname to the Featherboard container’s HTTP port. For a host-published Compose port, that might be:</p>
+<pre><code class="language-text">https://feedback.example.com → http://127.0.0.1:3005
+</code></pre>
+<p>If the reverse proxy runs in the same Docker network, it can instead target:</p>
+<pre><code class="language-text">http://featherboard:3000
+</code></pre>
+<p>Forward the original host and scheme headers so the upstream application and any supporting middleware have the request context:</p>
+<pre><code class="language-text">Host
+X-Real-IP
+X-Forwarded-For
+X-Forwarded-Proto
+</code></pre>
+<h2 id="nginx-example"><a class="header" href="#nginx-example">Nginx example</a></h2>
+<p>This example assumes Featherboard is published on <code>127.0.0.1:3005</code> and that certificates are managed by the host:</p>
+<pre><code class="language-nginx">server {
+    listen 80;
+    server_name feedback.example.com;
+
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name feedback.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/feedback.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/feedback.example.com/privkey.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:3005;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+</code></pre>
+<p>Use your proxy’s certificate-management procedure rather than copying this certificate path literally.</p>
+<h2 id="caddy-example"><a class="header" href="#caddy-example">Caddy example</a></h2>
+<p>Caddy obtains and renews a certificate automatically when DNS and firewall rules are correct:</p>
+<pre><code class="language-caddyfile">feedback.example.com {
+    reverse_proxy 127.0.0.1:3005
+}
+</code></pre>
+<h2 id="synology-container-manager"><a class="header" href="#synology-container-manager">Synology Container Manager</a></h2>
+<p>For a Synology deployment using the example Compose file:</p>
+<ol>
+<li>Point the public DNS record for the hostname at the Synology’s public address.</li>
+<li>Keep Featherboard published on its local port, such as <code>3005:3000</code>.</li>
+<li>In DSM, open <strong>Control Panel → Login Portal → Advanced → Reverse Proxy</strong>.</li>
+<li>Create a rule with the public HTTPS hostname as the source and <code>127.0.0.1:3005</code> as the destination.</li>
+<li>Attach a certificate for the hostname under <strong>Control Panel → Security → Certificate</strong>.</li>
+<li>Redirect HTTP to HTTPS at the reverse proxy.</li>
+<li>Set <code>PUBLIC_URL</code> to the HTTPS hostname and recreate the container.</li>
+</ol>
+<p>Do not expose the application port directly to the internet once the reverse proxy is working. Restrict it to the local host or LAN where possible.</p>
+<h2 id="verify-the-proxy"><a class="header" href="#verify-the-proxy">Verify the proxy</a></h2>
+<p>Check the public response and follow redirects:</p>
+<pre><code class="language-bash">curl -I https://feedback.example.com/healthz
+</code></pre>
+<p>Then verify a real browser session, login link, and email link. A successful proxy test should show the HTTPS hostname throughout the browser flow, not an internal IP, port, or HTTP URL.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="smtp-email"><a class="header" href="#smtp-email">SMTP email</a></h1>
 <p>To enable login links, magic codes, notifications, and billing emails, configure all SMTP variables:</p>
@@ -315,6 +460,22 @@ docker compose logs --tail=200 featherboard
         <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
         <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
 
+        <!-- Livereload script (if served using the cli tool) -->
+        <script>
+            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
+            const socket = new WebSocket(wsAddress);
+            socket.onmessage = function (event) {
+                if (event.data === "reload") {
+                    socket.close();
+                    location.reload();
+                }
+            };
+
+            window.onbeforeunload = function() {
+                socket.close();
+            }
+        </script>
 
 
         <script>
