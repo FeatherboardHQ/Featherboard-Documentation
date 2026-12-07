@@ -5,5 +5,5 @@ src = "src"
 title = "Featherboard Documentation"
 
 [output.html]
-git-repository-url = "https://github.com/RafalManka/featherboard-documentation"
-edit-url-template = "https://github.com/RafalManka/featherboard-documentation/edit/master/{path}"
+git-repository-url = "https://github.com/FeatherboardHQ/Featherboard-Documentation"
+edit-url-template = "https://github.com/FeatherboardHQ/Featherboard-Documentation/edit/master/{path}"
