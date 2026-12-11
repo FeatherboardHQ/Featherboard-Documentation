@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-eea7e501.js";
+            window.path_to_searchindex_js = "searchindex-680e8655.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-17358ca8.js"></script>
@@ -224,11 +224,11 @@
 <ul>
 <li><strong>Billing</strong> — view the current plan, start checkout when Stripe is configured, or open the Stripe customer portal.</li>
 <li><strong>Branding</strong> — set an accent color and an optional logo URL.</li>
-<li><strong>GitHub</strong> — configure the organization’s GitHub OAuth application.</li>
+<li><strong>GitHub login</strong> — configure the organization’s GitHub OAuth application.</li>
 </ul>
 <p>Only administrators belonging to that organization can access site settings.</p>
 <h2 id="configure-github-oauth"><a class="header" href="#configure-github-oauth">Configure GitHub OAuth</a></h2>
-<p>GitHub OAuth is configured per organization. Create or use a GitHub OAuth App, then set its authorization callback URL to:</p>
+<p>GitHub OAuth is configured per organization. Follow the <a href="#github-oauth-login">GitHub OAuth setup guide</a> for the complete instructions. Create or use a GitHub OAuth App, then set its authorization callback URL to:</p>
 <pre><code class="language-text">https://feedback.example.com/acme/auth/github/callback
 </code></pre>
 <p>Replace <code>acme</code> with the organization’s slug. In Featherboard’s <strong>Settings → GitHub</strong> section:</p>
@@ -277,11 +277,18 @@
 <p>Create a <code>compose.yaml</code> file:</p>
 <pre><code class="language-yaml">services:
   featherboard:
-    image: featherboard/featherboard:0.1.3
+    image: featherboard/featherboard:0.1.4
     environment:
       DATABASE_URL: sqlite:/data/featherboard.db?mode=rwc
       PORT: 3000
       PUBLIC_URL: https://feedback.example.com
+      # Configure all four SMTP variables to enable email login and /setup.
+      SMTP_ADDRESS: ${SMTP_ADDRESS}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      # Additional organizations are disabled by default after first setup.
+      ALLOW_ORG_CREATION: ${ALLOW_ORG_CREATION:-false}
     ports:
       - "3000:3000"
     volumes:
@@ -296,6 +303,15 @@
 docker compose logs -f featherboard
 </code></pre>
 <p>The database is created and migrations are applied automatically on first startup.</p>
+<p>The SMTP variables are required for the initial administrator setup, email login, and email notifications. Create a <code>.env</code> file next to <code>compose.yaml</code> with values such as:</p>
+<pre><code class="language-dotenv">SMTP_ADDRESS=smtp.example.com
+SMTP_PORT=587
+SMTP_USER=featherboard@example.com
+SMTP_PASSWORD=replace-with-your-smtp-password
+</code></pre>
+<p>Do not commit <code>.env</code> or place passwords directly in a public Compose file. See <a href="#configuration">Configuration</a> for the complete environment-variable reference and <a href="#smtp-email">SMTP email</a> for provider setup.</p>
+<p>After starting the container, open <code>/setup</code> to create the first organization and administrator. If SMTP is not configured, <code>/setup</code> is intentionally unavailable and the email login flow cannot be used.</p>
+<p>GitHub OAuth is configured separately for each organization after sign-in. Follow the <a href="#github-oauth-login">GitHub OAuth login guide</a> for the generated callback URL and Site settings instructions.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="configuration"><a class="header" href="#configuration">Configuration</a></h1>
 <p>Featherboard is configured with environment variables.</p>
@@ -442,7 +458,7 @@ docker compose start featherboard
 <p>Featherboard releases use one version number across the source repository, GitHub Release, and Docker image.</p>
 <ul>
 <li>Git tags and GitHub Releases include the <code>v</code> prefix, for example <code>v0.1.0</code>.</li>
-<li>Docker image tags omit the prefix, for example <code>featherboard/featherboard:0.1.3</code>.</li>
+<li>Docker image tags omit the prefix, for example <code>featherboard/featherboard:0.1.4</code>.</li>
 <li>The canonical Docker Hub image is <code>featherboard/featherboard</code>. The old <code>rafman/featherboard</code> repository is a legacy compatibility image and will not receive new releases; migrate by changing the image name and pinning the desired release tag.</li>
 <li>Each release is published by GitHub Actions after the matching version tag is pushed.</li>
 <li>Public images include <code>linux/amd64</code> and <code>linux/arm64</code> variants. Docker selects the correct variant for the host architecture.</li>
@@ -451,7 +467,7 @@ docker compose start featherboard
 <p>Pin a specific release in production:</p>
 <pre><code class="language-yaml">services:
   featherboard:
-    image: featherboard/featherboard:0.1.3
+    image: featherboard/featherboard:0.1.4
 </code></pre>
 <p>Do not use an unpinned <code>latest</code> tag for a production deployment. A pinned tag makes upgrades deliberate and gives you a known version to roll back to.</p>
 <h2 id="upgrade-a-docker-deployment"><a class="header" href="#upgrade-a-docker-deployment">Upgrade a Docker deployment</a></h2>

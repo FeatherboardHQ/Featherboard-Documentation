@@ -51,13 +51,13 @@ The site settings page contains:
 
 - **Billing** — view the current plan, start checkout when Stripe is configured, or open the Stripe customer portal.
 - **Branding** — set an accent color and an optional logo URL.
-- **GitHub** — configure the organization's GitHub OAuth application.
+- **GitHub login** — configure the organization's GitHub OAuth application.
 
 Only administrators belonging to that organization can access site settings.
 
 ## Configure GitHub OAuth
 
-GitHub OAuth is configured per organization. Create or use a GitHub OAuth App, then set its authorization callback URL to:
+GitHub OAuth is configured per organization. Follow the [GitHub OAuth setup guide](self-hosting/github-oauth.md) for the complete instructions. Create or use a GitHub OAuth App, then set its authorization callback URL to:
 
 ```text
 https://feedback.example.com/acme/auth/github/callback
