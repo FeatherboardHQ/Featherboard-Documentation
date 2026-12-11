@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-94c7dea0.js";
+            window.path_to_searchindex_js = "searchindex-8d4635e1.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-22d2c000.js"></script>
@@ -276,7 +276,7 @@
 <p>Create a <code>compose.yaml</code> file:</p>
 <pre><code class="language-yaml">services:
   featherboard:
-    image: rafman/featherboard:0.1.0
+    image: featherboard/featherboard:0.1.3
     environment:
       DATABASE_URL: sqlite:/data/featherboard.db?mode=rwc
       PORT: 3000
@@ -408,6 +408,7 @@ server {
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="backups-and-restores"><a class="header" href="#backups-and-restores">Backups and restores</a></h1>
 <p>The SQLite database is stored in the mounted <code>/data</code> directory. Back up the database while the application is stopped, or use a SQLite-aware backup procedure.</p>
+<p>Treat the database backup as a secret. It contains each organization’s configuration, including GitHub OAuth client secrets, so keep backups access-controlled and encrypted at rest when they leave the application host. Do not upload them to a public repository or a shared location without appropriate protection.</p>
 <p>Example with Docker Compose:</p>
 <pre><code class="language-bash">docker compose stop featherboard
 cp ./data/featherboard.db ./backups/featherboard-$(date +%Y-%m-%d).db
@@ -419,7 +420,8 @@ docker compose start featherboard
 <p>Featherboard releases use one version number across the source repository, GitHub Release, and Docker image.</p>
 <ul>
 <li>Git tags and GitHub Releases include the <code>v</code> prefix, for example <code>v0.1.0</code>.</li>
-<li>Docker image tags omit the prefix, for example <code>rafman/featherboard:0.1.0</code>.</li>
+<li>Docker image tags omit the prefix, for example <code>featherboard/featherboard:0.1.3</code>.</li>
+<li>The canonical Docker Hub image is <code>featherboard/featherboard</code>. The old <code>rafman/featherboard</code> repository is a legacy compatibility image and will not receive new releases; migrate by changing the image name and pinning the desired release tag.</li>
 <li>Each release is published by GitHub Actions after the matching version tag is pushed.</li>
 <li>Public images include <code>linux/amd64</code> and <code>linux/arm64</code> variants. Docker selects the correct variant for the host architecture.</li>
 </ul>
@@ -427,7 +429,7 @@ docker compose start featherboard
 <p>Pin a specific release in production:</p>
 <pre><code class="language-yaml">services:
   featherboard:
-    image: rafman/featherboard:0.1.0
+    image: featherboard/featherboard:0.1.3
 </code></pre>
 <p>Do not use an unpinned <code>latest</code> tag for a production deployment. A pinned tag makes upgrades deliberate and gives you a known version to roll back to.</p>
 <h2 id="upgrade-a-docker-deployment"><a class="header" href="#upgrade-a-docker-deployment">Upgrade a Docker deployment</a></h2>

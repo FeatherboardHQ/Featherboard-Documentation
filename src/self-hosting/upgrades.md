@@ -3,7 +3,8 @@
 Featherboard releases use one version number across the source repository, GitHub Release, and Docker image.
 
 - Git tags and GitHub Releases include the `v` prefix, for example `v0.1.0`.
-- Docker image tags omit the prefix, for example `rafman/featherboard:0.1.0`.
+- Docker image tags omit the prefix, for example `featherboard/featherboard:0.1.3`.
+- The canonical Docker Hub image is `featherboard/featherboard`. The old `rafman/featherboard` repository is a legacy compatibility image and will not receive new releases; migrate by changing the image name and pinning the desired release tag.
 - Each release is published by GitHub Actions after the matching version tag is pushed.
 - Public images include `linux/amd64` and `linux/arm64` variants. Docker selects the correct variant for the host architecture.
 
@@ -14,7 +15,7 @@ Pin a specific release in production:
 ```yaml
 services:
   featherboard:
-    image: rafman/featherboard:0.1.0
+    image: featherboard/featherboard:0.1.3
 ```
 
 Do not use an unpinned `latest` tag for a production deployment. A pinned tag makes upgrades deliberate and gives you a known version to roll back to.

@@ -5,7 +5,7 @@ Create a `compose.yaml` file:
 ```yaml
 services:
   featherboard:
-    image: rafman/featherboard:0.1.0
+    image: featherboard/featherboard:0.1.3
     environment:
       DATABASE_URL: sqlite:/data/featherboard.db?mode=rwc
       PORT: 3000

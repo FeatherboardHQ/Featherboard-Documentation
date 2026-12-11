@@ -2,6 +2,8 @@
 
 The SQLite database is stored in the mounted `/data` directory. Back up the database while the application is stopped, or use a SQLite-aware backup procedure.
 
+Treat the database backup as a secret. It contains each organization's configuration, including GitHub OAuth client secrets, so keep backups access-controlled and encrypted at rest when they leave the application host. Do not upload them to a public repository or a shared location without appropriate protection.
+
 Example with Docker Compose:
 
 ```bash
