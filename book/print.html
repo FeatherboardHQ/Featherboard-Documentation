@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-8d4635e1.js";
+            window.path_to_searchindex_js = "searchindex-eea7e501.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-22d2c000.js"></script>
+        <script src="toc-17358ca8.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -266,6 +266,7 @@
 <ul>
 <li><a href="#docker-compose">Docker Compose</a></li>
 <li><a href="#configuration">Configuration</a></li>
+<li><a href="#github-oauth-login">GitHub OAuth login</a></li>
 <li><a href="#reverse-proxy-and-tls">Reverse proxy and TLS</a></li>
 <li><a href="#smtp-email">SMTP email</a></li>
 <li><a href="#backups-and-restores">Backups and restores</a></li>
@@ -321,6 +322,27 @@ docker compose logs -f featherboard
 <p>SMTP is enabled only when all four SMTP variables are configured. Stripe billing is enabled only when all three Stripe variables are configured.</p>
 <p>On a fresh database, the setup flow uses the seeded <code>default</code> organization for the first organization and administrator. Once an administrator exists, the setup flow is disabled by default. Leave <code>ALLOW_ORG_CREATION</code> unset or set it to <code>false</code> for a single-organization self-hosted instance. Set <code>ALLOW_ORG_CREATION=true</code> only when the instance should allow additional organizations to be created through <code>/setup</code>.</p>
 <p>GitHub OAuth credentials are configured per organization in the Featherboard settings rather than through global environment variables.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="github-oauth-login"><a class="header" href="#github-oauth-login">GitHub OAuth login</a></h1>
+<p>GitHub login is configured separately for each Featherboard organization. An administrator creates a GitHub OAuth App, then saves its Client ID and Client Secret in that organization’s <strong>Site settings → GitHub login</strong> section.</p>
+<h2 id="create-the-github-oauth-app"><a class="header" href="#create-the-github-oauth-app">Create the GitHub OAuth App</a></h2>
+<ol>
+<li>Open <a href="https://github.com/settings/developers">GitHub Developer settings</a>.</li>
+<li>Select <strong>OAuth Apps</strong>, then <strong>New OAuth App</strong>.</li>
+<li>Use the public Featherboard URL as the application homepage URL.</li>
+<li>Copy the exact <strong>Authorization callback URL</strong> shown in Featherboard Site settings into the GitHub application.</li>
+<li>Copy the GitHub Client ID into Featherboard. Generate a client secret and copy it into Featherboard once; GitHub will not show the full secret again.</li>
+</ol>
+<p>The callback URL includes the organization slug:</p>
+<pre><code class="language-text">https://&lt;public-host&gt;/&lt;org-slug&gt;/auth/github/callback
+</code></pre>
+<p>For the hosted default organization, the value is:</p>
+<pre><code class="language-text">https://app.featherboard.net/default/auth/github/callback
+</code></pre>
+<p>Self-hosted installations and other organization slugs use their own generated URL. Do not guess or reuse another organization’s callback URL.</p>
+<h2 id="keep-the-secret-private"><a class="header" href="#keep-the-secret-private">Keep the secret private</a></h2>
+<p>The Client ID is public application metadata. The Client Secret is a credential and must remain private. Store it only in Featherboard Site settings and protect database backups because the SQLite database contains per-organization OAuth configuration.</p>
+<p>When an existing secret is displayed as a masked value, leaving it unchanged preserves the stored secret. Clearing the field deliberately removes it.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="reverse-proxy-and-tls"><a class="header" href="#reverse-proxy-and-tls">Reverse proxy and TLS</a></h1>
 <p>For production, keep Featherboard’s application port private and put it behind a reverse proxy. The reverse proxy owns the public HTTPS endpoint, obtains and renews the TLS certificate, and forwards requests to Featherboard over the local network.</p>
